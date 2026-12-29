@@ -21,3 +21,7 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# copied from node_modules by vite.config.js
+/public/pdfjs
+/public/tesseract
