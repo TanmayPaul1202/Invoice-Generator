@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ChevronDown, FileText, Link2, Mail, MessageCircle, Pause, Play } from 'lucide-react';
+import { ArrowRight, ChevronDown, FileText, Link2, Mail, MessageCircle } from 'lucide-react';
 import { Footer, Header } from '../header';
 import { Count, calm, useReveal } from '../motion';
+import { Live } from './landing-live';
+import { Themes } from './landing-themes';
 import { CATS, TOOLS } from '../pdf/tools';
+import { THEMES } from '../pdf/templates';
 import { CURRENCIES, fmt } from '../lib/money';
 
-const DESIGNS = [['studio', 'Studio', 'A clean default for services'], ['banner', 'Banner', 'Your colour across the top'], ['ledger', 'Ledger', 'Serif type and a ruled grid'], ['minimal', 'Minimal', 'Black ink and white space'], ['margin', 'Margin', 'A coloured spine on the left'], ['compact', 'Compact', 'Fits long item lists']];
+const DESIGNS = ['studio', 'banner', 'ledger', 'cobalt', 'margin', 'marigold'].map((k) => [k, THEMES[k].name]);
 const FAQ = [
   ['What does it cost?', 'Nothing. There is no plan, trial or account.'],
   ['Where is my data kept?', 'In this browser, on this device. Nothing is sent to a server. Save a backup from Settings often, because clearing browser data clears the app too.'],
@@ -17,13 +20,12 @@ const FAQ = [
 ];
 const inr = (v) => fmt(v, 'INR'); const rv = (i = 0) => ({ 'data-rv': '', style: { '--d': `${i * 80}ms` } });
 
-function Deck() {
+function Fan() {
   const [i, setI] = useState(0); const [play, setPlay] = useState(() => !calm()); const [hold, setHold] = useState(false); const n = DESIGNS.length;
   useEffect(() => { if (!play || hold) return undefined; const t = setInterval(() => setI((x) => (x + 1) % n), 3400); return () => clearInterval(t); }, [play, hold, n]);
-  return <div className="deck" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
-    <div className="deck-in">{DESIGNS.map(([k, name], x) => { const p = (x - i + n) % n; return <img key={k} className={`p${p}`} src={`./previews/${k}.webp`} width="952" height="1347" alt={p ? '' : `Example tax invoice in the ${name} design`} aria-hidden={p > 0} />; })}
-      <div className="paid"><i><Check /></i><div><b>{inr(202280)}</b><span>Example payment, by UPI</span></div></div></div>
-    <div className="deck-nav">{DESIGNS.map(([k, name], x) => <button type="button" key={k} aria-pressed={x === i} onClick={() => { setI(x); setPlay(false); }}>{name}</button>)}<button type="button" className="pp" aria-label={play ? 'Pause the slideshow' : 'Play the slideshow'} onClick={() => setPlay(!play)}>{play ? <Pause /> : <Play />}</button></div>
+  const pick = (x) => { setI(x); setPlay(false); };
+  return <div className="fan" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
+    <div className="fan-in">{DESIGNS.map(([k, name], x) => { const p = (x - i + n) % n; const d = p > n / 2 ? p - n : p; return <img key={k} className={d === n / 2 ? 'away' : undefined} style={{ '--x': d, '--y': Math.abs(d), zIndex: 5 - Math.abs(d) }} src={`./previews/${k}.webp`} width="952" height="1347" alt={d ? '' : `Example tax invoice in the ${name} design`} aria-hidden={d !== 0} onClick={() => pick(x)} />; })}</div>
   </div>;
 }
 function Gst() {
@@ -41,7 +43,8 @@ function Tools() {
 export function Landing() {
   const ref = useReveal();
   return <div className="home" ref={ref}><Header />
-    <section className="h-hero"><div className="wrap-in"><div className="h-copy"><h1>GST invoices your clients will <em>take seriously</em></h1><p>Fill in one form, choose a design and send a clean PDF. Quotations, purchase bills, expenses and accounts are here when you need them.</p><div className="row wrap"><Link className="btn gold big" to="/edit/invoice/new">Create an invoice</Link><a className="btn big clear" href="#designs" onClick={(e) => { e.preventDefault(); document.getElementById('designs').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }}>See the designs</a></div><p className="h-fine">Free. No account. Your data stays in your browser.</p></div><Deck /></div></section>
+    <section className="h-hero"><div className="wrap-in"><div className="h-copy"><h1>GST invoices your clients will take seriously</h1><p>Fill in one form, choose a design and send a clean PDF. Quotations, purchase bills, expenses and accounts are here when you need them.</p><div className="row wrap"><Link className="btn big ink" to="/edit/invoice/new">Create an invoice</Link><a className="btn big line-ink" href="#designs" onClick={(e) => { e.preventDefault(); document.getElementById('designs').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }}>See the designs</a></div><p className="h-fine">Free. No account. Your data stays in your browser.</p></div><Fan /></div></section>
+    <Live />
 
     <section className="h-sec"><div className="wrap-in"><div className="h-head" data-rv=""><h2>From first quote to closed books</h2><p>Each step fills in the next one, so nothing is typed twice.</p></div><div className="bento">
       <Link to="/edit/quotation/new" className="b-card wide" {...rv(0)}><div className="b-art conv"><span><FileText />QUO-0018<small>Accepted</small></span><i><ArrowRight /></i><span className="on"><FileText />INV-0042<small>Ready to send</small></span></div><h3>Quote, then convert</h3><p>When the client agrees, a quotation or proforma becomes an invoice in one click.</p></Link>
@@ -50,7 +53,7 @@ export function Landing() {
       <Link to="/reports" className="b-card wide" {...rv(1)}><div className="b-art graph" aria-hidden="true">{[38, 52, 44, 68, 60, 82, 74, 100].map((h, i) => <i key={i} style={{ '--h': `${h}%`, '--d': `${200 + i * 60}ms` }} />)}</div><h3>Close the month</h3><p>Bills, expenses and stock sit in the same books. Read profit and loss, ageing and GST tables, then match them to your bank.</p></Link>
     </div></div></section>
 
-    <section className="h-sec tint" id="designs"><div className="wrap-in"><div className="h-head" data-rv=""><h2>Six designs, all in your colour</h2><p>These are real files from the app, using example data. Choose one to start with it.</p></div><div className="h-designs">{DESIGNS.map(([k, n, d], i) => <Link key={k} to={`/edit/invoice/new?design=${k}`} {...rv(i % 3)}><div className="shot"><img src={`./previews/${k}.webp`} width="952" height="1347" loading="lazy" alt={`${n} invoice design`} /><span className="btn gold">Use this design</span></div><b>{n}</b><span>{d}</span></Link>)}</div></div></section>
+    <Themes />
 
     <section className="h-sec h-ink"><div className="wrap-in h-split"><div data-rv=""><h2>Try the GST part now</h2><p>Change the amount, the rate or the state. The app does the same on every invoice, checks GSTINs as you type, and builds the return tables for you.</p><Link className="btn clear" to="/reports">Open GST reports</Link></div><Gst /></div></section>
 

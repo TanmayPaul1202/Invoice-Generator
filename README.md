@@ -19,7 +19,7 @@ npm start
 
 **Sales:** invoices, quotations, proforma invoices, delivery challans, credit notes, recurring invoices, clients and a leads board.
 **Purchases:** bills, purchase orders, debit notes, expenses with receipts, vendors, items and stock.
-**On every document:** CGST/SGST/IGST, HSN/SAC, discounts, extra charges, TDS, round-off, 31 currencies, amount in words, UPI QR code, logo, signature, custom fields, six designs and a live preview of the real PDF.
+**On every document:** CGST/SGST/IGST, HSN/SAC, discounts, extra charges, TDS, round-off, 31 currencies, amount in words, UPI QR code, logo, signature, custom fields, 18 themes built on 10 layouts, and a live preview of the real PDF.
 **Accounts:** payments, ageing, profit and loss, GST summaries for GSTR-1, HSN summary, journal, trial balance, client statements, bank and GSTR-2B matching, e-invoice JSON for upload to the IRP.
 **PDF tools:** merge, split, remove, extract, organize, scan, compress, repair, OCR, convert to and from Office files and images, edit, rotate, crop, page numbers, watermark, forms, sign, protect, unlock, redact, compare, key sentences.
 
