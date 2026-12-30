@@ -25,6 +25,6 @@ await step('summary cards', async () => {
 });
 await step('animation turned off', async () => {
   await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await p.goto(url); await p.reload(); await p.waitForSelector('.fan-in [aria-hidden=false]'); await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
-  check('nothing stays hidden', await p.evaluate(() => [...document.querySelectorAll('[data-rv]')].every((e) => getComputedStyle(e).opacity === '1'))); check('the finished invoice shows without scrolling', await p.evaluate(() => !!document.querySelector('.live.still .lv-paid[data-paid]') && document.querySelector('.lv-total .num').textContent === '₹2,02,280.00')); const still = await front(); await sleep(3900); check('no autoplay', still === await front()); await sleep(200); await p.screenshot({ path: `${dir}/dark.png`, fullPage: true });
+  check('the finished invoice shows without scrolling', await p.evaluate(() => !!document.querySelector('.live.still .lv-paid[data-paid]') && document.querySelector('.lv-total .num').textContent === '₹2,02,280.00')); const still = await front(); await sleep(3900); check('no autoplay', still === await front()); await sleep(200); await p.screenshot({ path: `${dir}/dark.png`, fullPage: true });
 });
 await done();

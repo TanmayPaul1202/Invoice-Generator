@@ -12,9 +12,3 @@ export function Count({ value, format }) {
   }, [value]);
   return <span className="num">{format(shown)}</span>;
 }
-/** Marks every [data-rv] inside the returned ref once it scrolls into view. The hidden state is in styles.css. */
-export function useReveal() {
-  const ref = useRef();
-  useEffect(() => { const io = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { e.target.dataset.in = ''; io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); ref.current.querySelectorAll('[data-rv]').forEach((e) => io.observe(e)); return () => io.disconnect(); }, []);
-  return ref;
-}
