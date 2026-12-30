@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, FileText, Link2, Mail, MessageCircle } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { Footer, Header } from '../header';
-import { Count, calm, useReveal } from '../motion';
+import { calm } from '../motion';
 import { Live } from './landing-live';
 import { Themes } from './landing-themes';
-import { CATS, TOOLS } from '../pdf/tools';
+import { TOOLS } from '../pdf/tools';
 import { THEMES } from '../pdf/templates';
-import { CURRENCIES, fmt } from '../lib/money';
+import { CURRENCIES } from '../lib/money';
+import { TYPES } from '../lib/documents';
 
 const DESIGNS = ['studio', 'banner', 'ledger', 'cobalt', 'margin', 'marigold'].map((k) => [k, THEMES[k].name]);
 const FAQ = [
@@ -18,7 +19,9 @@ const FAQ = [
   ['Can I use two devices?', 'Yes, by moving a backup file between them. They do not sync by themselves.'],
   ['Are my PDFs uploaded?', 'No. Every PDF tool runs inside your browser.'],
 ];
-const inr = (v) => fmt(v, 'INR'); const rv = (i = 0) => ({ 'data-rv': '', style: { '--d': `${i * 80}ms` } });
+
+const OTHER = Object.keys(TYPES).filter((k) => k !== 'invoice');
+const POPULAR = ['merge', 'compress', 'edit', 'sign', 'pdf-to-word'].map((id) => TOOLS.find((t) => t.id === id));
 
 function Fan() {
   const [i, setI] = useState(0); const [play, setPlay] = useState(() => !calm()); const [hold, setHold] = useState(false); const n = DESIGNS.length;
@@ -28,38 +31,19 @@ function Fan() {
     <div className="fan-in">{DESIGNS.map(([k, name], x) => { const p = (x - i + n) % n; const d = p > n / 2 ? p - n : p; return <img key={k} className={d === n / 2 ? 'away' : undefined} style={{ '--x': d, '--y': Math.abs(d), zIndex: 5 - Math.abs(d) }} src={`./previews/${k}.webp`} width="952" height="1347" alt={d ? '' : `Example tax invoice in the ${name} design`} aria-hidden={d !== 0} onClick={() => pick(x)} />; })}</div>
   </div>;
 }
-function Gst() {
-  const [amt, setAmt] = useState('50000'); const [rate, setRate] = useState(18); const [same, setSame] = useState(true); const base = Math.min(1e10, Math.max(0, Number(amt) || 0)); const tax = Math.round(base * rate) / 100; const half = Math.round(tax * 50) / 100;
-  const rows = same ? [['CGST', rate / 2, half], ['SGST', rate / 2, tax - half]] : [['IGST', rate, tax]];
-  return <div className="calc" data-rv=""><div className="calc-in"><label><span>Amount before tax</span><div className="amt"><b>₹</b><input inputMode="decimal" value={amt} aria-label="Amount before tax" onChange={(e) => setAmt(e.target.value.replace(/[^\d.]/g, ''))} /></div></label>
-    <div><span>GST rate</span><div className="seg">{[5, 18, 40].map((r) => <button type="button" key={r} aria-pressed={r === rate} onClick={() => setRate(r)}>{r}%</button>)}</div></div>
-    <div><span>Your client is in</span><div className="seg"><button type="button" aria-pressed={same} onClick={() => setSame(true)}>Your state</button><button type="button" aria-pressed={!same} onClick={() => setSame(false)}>Another state</button></div></div></div>
-    <div className="calc-out"><div><span>Taxable value</span><Count value={base} format={inr} /></div>{rows.map(([l, r, v]) => <div key={l} className="tax"><span>{l} at {r}%</span><Count value={v} format={inr} /></div>)}<div className="tot"><span>Invoice total</span><Count value={base + tax} format={inr} /></div></div></div>;
-}
-function Tools() {
-  const [cat, setCat] = useState('organize');
-  return <><div className="h-tabs" role="group" aria-label="Kind of tool" data-rv="">{CATS.map(([k, n]) => <button type="button" key={k} aria-pressed={k === cat} onClick={() => setCat(k)}>{n}</button>)}</div><div className="h-tools" key={cat}>{TOOLS.filter((t) => t.cat === cat).map((t, i) => <Link key={t.id} to={`/pdf/${t.id}`} className="card tool" style={{ '--d': `${i * 45}ms` }}><span className="tico"><t.icon /></span><h3>{t.name}</h3><p>{t.desc}</p></Link>)}</div><p className="h-more"><Link to="/pdf">See all {TOOLS.length} PDF tools <ArrowRight /></Link></p></>;
-}
 export function Landing() {
-  const ref = useReveal();
-  return <div className="home" ref={ref}><Header />
+  return <div className="home"><Header />
     <section className="h-hero"><div className="wrap-in"><div className="h-copy"><h1>GST invoices your clients will take seriously</h1><p>Fill in one form, choose a design and send a clean PDF. Quotations, purchase bills, expenses and accounts are here when you need them.</p><div className="row wrap"><Link className="btn big ink" to="/edit/invoice/new">Create an invoice</Link><a className="btn big line-ink" href="#designs" onClick={(e) => { e.preventDefault(); document.getElementById('designs').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }}>See the designs</a></div><p className="h-fine">Free. No account. Your data stays in your browser.</p></div><Fan /></div></section>
     <Live />
 
-    <section className="h-sec"><div className="wrap-in"><div className="h-head" data-rv=""><h2>From first quote to closed books</h2><p>Each step fills in the next one, so nothing is typed twice.</p></div><div className="bento">
-      <Link to="/edit/quotation/new" className="b-card wide" {...rv(0)}><div className="b-art conv"><span><FileText />QUO-0018<small>Accepted</small></span><i><ArrowRight /></i><span className="on"><FileText />INV-0042<small>Ready to send</small></span></div><h3>Quote, then convert</h3><p>When the client agrees, a quotation or proforma becomes an invoice in one click.</p></Link>
-      <Link to="/edit/invoice/new" className="b-card gold" {...rv(1)}><div className="b-art send"><span><MessageCircle />WhatsApp</span><span><Mail />Email</span><span><Link2 />Private link</span></div><h3>Send it your way</h3><p>Share the PDF or a link that opens without an account.</p></Link>
-      <Link to="/docs/invoice" className="b-card navy" {...rv(0)}><div className="b-art pay"><div><span>Received</span><b>₹1,20,000</b></div><div className="track"><i /></div><div><span>Still to come</span><b>₹82,280</b></div></div><h3>Get paid in full</h3><p>The UPI code carries the exact balance. Record part payments and TDS, and send a reminder when it is late.</p></Link>
-      <Link to="/reports" className="b-card wide" {...rv(1)}><div className="b-art graph" aria-hidden="true">{[38, 52, 44, 68, 60, 82, 74, 100].map((h, i) => <i key={i} style={{ '--h': `${h}%`, '--d': `${200 + i * 60}ms` }} />)}</div><h3>Close the month</h3><p>Bills, expenses and stock sit in the same books. Read profit and loss, ageing and GST tables, then match them to your bank.</p></Link>
-    </div></div></section>
-
     <Themes />
 
-    <section className="h-sec h-ink"><div className="wrap-in h-split"><div data-rv=""><h2>Try the GST part now</h2><p>Change the amount, the rate or the state. The app does the same on every invoice, checks GSTINs as you type, and builds the return tables for you.</p><Link className="btn clear" to="/reports">Open GST reports</Link></div><Gst /></div></section>
+    <section className="h-strip"><div className="wrap-in">
+      <div><h2>More than invoices</h2><ul>{OTHER.map((k) => <li key={k}><Link to={`/edit/${k}/new`}>{TYPES[k].name}</Link></li>)}</ul></div>
+      <div><h2>PDF tools, with nothing uploaded</h2><ul>{POPULAR.map((t) => <li key={t.id}><Link to={`/pdf/${t.id}`}>{t.name}</Link></li>)}<li><Link className="all" to="/pdf">All {TOOLS.length} tools <ArrowRight /></Link></li></ul></div>
+    </div></section>
 
-    <section className="h-sec"><div className="wrap-in"><div className="h-head" data-rv=""><h2>PDF tools that keep files on your computer</h2><p>Merge, sign, compress or convert. Nothing is uploaded, whatever the file.</p></div><Tools /></div></section>
-
-    <section className="h-sec tint"><div className="wrap-in h-split"><div data-rv=""><h2>Good to know before you start</h2></div><div className="h-faq">{FAQ.map(([q, a], i) => <details key={q} {...rv(i)}><summary>{q}<ChevronDown /></summary><p>{a}</p></details>)}</div></div></section>
-    <section className="h-end"><div className="wrap-in" data-rv=""><h2>Send your first invoice today</h2><Link className="btn primary big" to="/edit/invoice/new">Start now <ArrowRight /></Link></div></section>
+    <section className="h-sec tint"><div className="wrap-in h-split"><div><h2>Good to know before you start</h2></div><div className="h-faq">{FAQ.map(([q, a]) => <details key={q}><summary>{q}<ChevronDown /></summary><p>{a}</p></details>)}</div></div></section>
+    <section className="h-end"><div className="wrap-in"><h2>Send your first invoice today</h2><Link className="btn primary big" to="/edit/invoice/new">Start now <ArrowRight /></Link></div></section>
     <Footer /></div>;
 }
